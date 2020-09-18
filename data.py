@@ -27,3 +27,19 @@ result = df.groupby('category').agg(
 # # Memory optimization
 df['status'] = df['status'].astype('category')
 df['int_col'] = pd.to_numeric(df['int_col'], downcast='integer')
+
+# # Pivot table
+pivot = df.pivot_table(
+    values='metric', index='date', columns='category', aggfunc='mean'
+)
+
+# ##### NumPy #####
+
+arr = np.random.randn(1000, 100)
+normalized = (arr - arr.mean(axis=0)) / arr.std(axis=0)
+
+mask = arr[:, 0] > 0
+indices = np.argsort(arr[:, 0])[-10:]
+
+np.savez_compressed('arrays.npz', train=train_arr, val=val_arr)
+loaded = np.load('arrays.npz')
