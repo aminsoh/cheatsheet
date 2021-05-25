@@ -36,3 +36,15 @@ for epoch in range(num_epochs):
         optimizer.step()
 
 scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=100)
+
+# ##### Mixed Precision (torch 1.6+) #####
+
+from torch.cuda.amp import autocast, GradScaler
+scaler = GradScaler()
+
+with autocast():
+    output = model(batch_x)
+    loss   = criterion(output, batch_y)
+scaler.scale(loss).backward()
+scaler.step(optimizer)
+scaler.update()
