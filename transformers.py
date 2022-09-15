@@ -49,3 +49,18 @@ qa         = pipeline('question-answering')
 zsc        = pipeline('zero-shot-classification')
 
 result = zsc("This is a sports article", candidate_labels=["sports", "politics", "science"])
+
+# ##### Extract Embeddings #####
+
+import torch
+model = AutoModel.from_pretrained('bert-base-uncased')
+inputs = tokenizer("Extract embeddings", return_tensors='pt')
+with torch.no_grad():
+    outputs = model(**inputs)
+
+# CLS token
+cls_emb = outputs.last_hidden_state[:, 0, :]
+
+# mean pooling
+mask = inputs['attention_mask'].unsqueeze(-1).expand(outputs.last_hidden_state.size()).float()
+mean_emb = torch.sum(outputs.last_hidden_state * mask, 1) / torch.clamp(mask.sum(1), min=1e-9)
