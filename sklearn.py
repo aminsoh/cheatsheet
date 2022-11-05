@@ -32,3 +32,17 @@ print(grid.best_params_)
 # # Save/load
 import joblib
 joblib.dump(pipe, 'model.joblib')
+
+# # Randomized search
+from sklearn.model_selection import RandomizedSearchCV
+from scipy.stats import randint
+param_dist = {
+    'clf__n_estimators': randint(50, 500),
+    'clf__max_depth': [5, 10, 20, None],
+}
+rs = RandomizedSearchCV(pipe, param_dist, n_iter=50, cv=5, n_jobs=-1, random_state=42)
+rs.fit(X_train, y_train)
+
+# # Permutation importance
+from sklearn.inspection import permutation_importance
+result = permutation_importance(pipe, X_test, y_test, n_repeats=10, random_state=42)
